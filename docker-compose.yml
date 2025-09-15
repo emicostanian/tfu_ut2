@@ -1,0 +1,52 @@
+﻿services:
+  api1:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: api1
+    environment:
+      - JWT_SECRET=mi_secreto_super_seguro
+      - NOTIFIER_URL=http://notifier:4000/notify
+      - INSTANCE_ID=api1
+      - PORT=3000
+    volumes:
+      - data:/data
+    ports:
+      - "3001:3000"
+
+  api2:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: api2
+    environment:
+      - JWT_SECRET=mi_secreto_super_seguro
+      - NOTIFIER_URL=http://notifier:4000/notify
+      - INSTANCE_ID=api2
+      - PORT=3000
+    volumes:
+      - data:/data
+    ports:
+      - "3002:3000"
+
+  notifier:
+    build:
+      context: ./notifier
+      dockerfile: Dockerfile
+    container_name: notifier
+    ports:
+      - "4000:4000"
+
+  nginx:
+    image: nginx:alpine
+    container_name: ut2-nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8888:80"    # usaremos 8888 para evitar conflictos
+    depends_on:
+      - api1
+      - api2
+
+volumes:
+  data:
